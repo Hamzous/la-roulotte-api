@@ -34,7 +34,7 @@ export interface MenuRepository {
   listAllergens(): Promise<AllergenRecord[]>; // triés par code
   findDishes(filters: DishFilters, pagination: Pagination): Promise<{ items: DishRecord[]; total: number }>;
   findDishById(id: number): Promise<DishRecord | null>;
-  findDishesByIds(ids: number[]): Promise<DishRecord[]>; // utilisé par les commandes
+  findByIds(ids: number[]): Promise<DishRecord[]>; // utilisé par OrderService (interface DishLookup de Robin)
 }
 
 // ─── Implémentation en mémoire (pour les tests) ──────────────────────────────
@@ -74,7 +74,7 @@ export class InMemoryMenuRepository implements MenuRepository {
     return this.dishes.find((d) => d.id === id) ?? null;
   }
 
-  async findDishesByIds(ids: number[]) {
+  async findByIds(ids: number[]) {
     return this.dishes.filter((d) => ids.includes(d.id));
   }
 }

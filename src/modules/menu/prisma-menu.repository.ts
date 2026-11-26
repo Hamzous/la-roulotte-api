@@ -42,7 +42,7 @@ export class PrismaMenuRepository implements MenuRepository {
     return this.prisma.dish.findUnique({ where: { id }, include: dishInclude });
   }
 
-  findDishesByIds(ids: number[]) {
+  findByIds(ids: number[]) {
     return this.prisma.dish.findMany({ where: { id: { in: ids } }, include: dishInclude });
   }
 }
