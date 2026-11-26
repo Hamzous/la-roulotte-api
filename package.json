@@ -6,7 +6,9 @@
   "scripts": {
     "dev": "tsx watch src/server.ts",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "seed": "prisma db seed",
+    "postinstall": "prisma generate"
   },
   "repository": {
     "type": "git",

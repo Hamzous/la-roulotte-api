@@ -4,6 +4,7 @@ import type { Express } from "express";
 import { createApp } from "../src/app.js";
 import { createContainer } from "../src/container.js";
 import type { Config } from "../src/config.js";
+import { InMemoryMenuRepository } from "../src/modules/menu/menu.repository.js";
 import { InMemoryUserRepository } from "../src/modules/users/user.repository.js";
 
 // Une config de test écrite en dur : pas besoin du fichier .env
@@ -19,7 +20,9 @@ let app: Express;
 
 // Une application neuve avant chaque test : les tests ne se polluent pas entre eux
 beforeEach(() => {
-  app = createApp(createContainer(testConfig, { users: new InMemoryUserRepository() }));
+  app = createApp(
+    createContainer(testConfig, { users: new InMemoryUserRepository(), menu: new InMemoryMenuRepository() }),
+  );
 });
 
 const alice = { email: "alice@test.fr", name: "Alice", password: "motdepasse" };
