@@ -25,8 +25,21 @@ const orderInclude = {
   },
 } as const;
 
+type OrderPrismaClient = PrismaClient & {
+  order: {
+    create(args: Record<string, unknown>): Promise<unknown>;
+    findUnique(args: Record<string, unknown>): Promise<unknown>;
+    findMany(args: Record<string, unknown>): Promise<unknown[]>;
+    count(args: Record<string, unknown>): Promise<number>;
+  };
+};
+
 export class PrismaOrderRepository implements OrderRepository {
-  constructor(private readonly prisma: PrismaClient) {}
+  private readonly prisma: OrderPrismaClient;
+
+  constructor(prisma: PrismaClient) {
+    this.prisma = prisma as OrderPrismaClient;
+  }
 
   async create(data: CreateOrderRepoData): Promise<OrderWithDetails> {
     const created = await this.prisma.order.create({
