@@ -8,5 +8,5 @@
     "skipLibCheck": true,
     "outDir": "dist"
   },
-  "include": ["src", "prisma", "tests"]
+  "include": ["src", "prisma", "tests", "tests/orders.service.test.ts"]
 }
