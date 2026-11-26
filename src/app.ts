@@ -1,5 +1,6 @@
 import express from "express";
 import { authErrorHandler, installSecurity } from "./fourni/auth/index.js";
+import { createMenuRouter } from "./modules/menu/menu.routes.js";
 import { errorHandler, notFound } from "./shared/errors.js";
 import type { Container } from "./container.js";
 
@@ -16,7 +17,7 @@ export function createApp(container: Container) {
     res.json({ status: "ok" });
   });
   app.use("/auth", container.auth.router);
-  // app.use(createMenuRouter(...));              ← A
+  app.use(createMenuRouter(container.menuController)); // carte : publique
   // app.use("/orders", createOrderRouter(...));  ← B
 
   // 3. Aucune route n'a répondu → 404

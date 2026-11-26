@@ -1,12 +1,15 @@
 import type { Config } from "./config.js";
 import { createAuth } from "./fourni/auth/index.js";
+import { MenuController } from "./modules/menu/menu.controller.js";
+import type { MenuRepository } from "./modules/menu/menu.repository.js";
+import { MenuService } from "./modules/menu/menu.service.js";
 import type { UserRepository } from "./modules/users/user.repository.js";
 
 // Tous les repositories dont l'application a besoin.
 // En prod : les versions Prisma. En test : les versions en mémoire.
 export type Repositories = {
   users: UserRepository;
-  // dishes: ...   ← A
+  menu: MenuRepository; // la carte : catégories, allergènes, plats
   // orders: ...   ← B
 };
 
@@ -18,9 +21,12 @@ export function createContainer(config: Config, repos: Repositories) {
     jwtExpiresIn: config.JWT_EXPIRES_IN,
   });
 
-  // plus tard : const orderService = new OrderService(repos.orders, repos.dishes); etc.
+  // La carte : repository → service → controller
+  const menuController = new MenuController(new MenuService(repos.menu));
 
-  return { config, auth };
+  // plus tard : const orderService = new OrderService(repos.orders, repos.menu); etc.
+
+  return { config, auth, menuController };
 }
 
 export type Container = ReturnType<typeof createContainer>;
