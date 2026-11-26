@@ -1,6 +1,9 @@
 import "dotenv/config";
 import express from "express";
+import { loadConfig } from "./config.js";
+
+const config = loadConfig();
 
 const app = express();
 app.get("/health", (_req, res) => { res.json({ status: "ok" }); });
-app.listen(3000, () => console.log("API sur http://localhost:3000"));
+app.listen(config.PORT, () => console.log(`API sur http://localhost:${config.PORT}`));
