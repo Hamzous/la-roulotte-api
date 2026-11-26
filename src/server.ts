@@ -1,9 +1,14 @@
 import "dotenv/config";
-import express from "express";
 import { loadConfig } from "./config.js";
+import { createContainer } from "./container.js";
+import { createApp } from "./app.js";
+import { InMemoryUserRepository } from "./modules/users/user.repository.js";
 
 const config = loadConfig();
 
-const app = express();
-app.get("/health", (_req, res) => { res.json({ status: "ok" }); });
-app.listen(config.PORT, () => console.log(`API sur http://localhost:${config.PORT}`));
+// Temporaire : en mémoire tant que Prisma n'est pas en place
+const container = createContainer(config, { users: new InMemoryUserRepository() });
+
+createApp(container).listen(config.PORT, () => {
+  console.log(`API sur http://localhost:${config.PORT}`);
+});
