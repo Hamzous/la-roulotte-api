@@ -3,7 +3,7 @@ import { authErrorHandler, installSecurity } from "./fourni/auth/index.js";
 import { createMenuRouter } from "./modules/menu/menu.routes.js";
 import { errorHandler, notFound } from "./shared/errors.js";
 import type { Container } from "./container.js";
-
+import { createOrderRouter } from "./modules/orders/order.routes.js";
 // Factory : fabrique une application Express à partir d'un container.
 // Les tests appellent createApp() avec des repositories en mémoire.
 export function createApp(container: Container) {
@@ -18,7 +18,7 @@ export function createApp(container: Container) {
   });
   app.use("/auth", container.auth.router);
   app.use(createMenuRouter(container.menuController)); // carte : publique
-  // app.use("/orders", createOrderRouter(...));  ← B
+  app.use(createOrderRouter(container.orderController, container.auth)); // commandes : connecté
 
   // 3. Aucune route n'a répondu → 404
   app.use(notFound);

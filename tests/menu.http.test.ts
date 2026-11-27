@@ -7,6 +7,7 @@ import { createContainer } from "../src/container.js";
 import { InMemoryMenuRepository } from "../src/modules/menu/menu.repository.js";
 import { InMemoryUserRepository } from "../src/modules/users/user.repository.js";
 import { menuData } from "./fixtures/menu.js";
+import { noOrders } from "./fixtures/orders.js";
 
 // Tests HTTP de la carte : Supertest sur createApp(container), avec des repositories
 // EN MÉMOIRE → ni base de données, ni API lancée.
@@ -22,7 +23,7 @@ const testConfig: Config = {
 let app: Express;
 
 beforeEach(() => {
-  const repos = { users: new InMemoryUserRepository(), menu: new InMemoryMenuRepository(menuData) };
+  const repos = { users: new InMemoryUserRepository(), menu: new InMemoryMenuRepository(menuData) , orders: noOrders};
   app = createApp(createContainer(testConfig, repos));
 });
 
