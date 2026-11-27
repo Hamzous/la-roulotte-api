@@ -15,7 +15,7 @@ type Menu = {
     category: string; // nom de la catégorie
     allergens: string[]; // codes des allergènes
     available: boolean;
-    stock: number | null; // utilisé à partir du palier 2
+    stock: number | null; // portions restantes, null = illimité
   }[];
   users: { email: string; name: string; password: string; role: Role }[];
 };

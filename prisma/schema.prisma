@@ -51,6 +51,7 @@ model Dish {
   description String
   priceCents  Int
   available   Boolean @default(true)
+  stock       Int? // palier 2 : portions restantes, null = illimité
 
   category   Category @relation(fields: [categoryId], references: [id])
   categoryId Int
@@ -82,7 +83,6 @@ model OrderItem {
 
   dish   Dish @relation(fields: [dishId], references: [id], onDelete: Restrict)
   dishId Int
-  stock Int
 
   @@id([orderId, dishId])
 }
