@@ -1,5 +1,5 @@
 import type { Request, Response } from "express";
-import { dishListQuerySchema, idParamSchema } from "./menu.dto.js";
+import { createDishSchema, dishListQuerySchema, idParamSchema } from "./menu.dto.js";
 import type { MenuService } from "./menu.service.js";
 
 // Le controller fait le lien HTTP ↔ métier :
@@ -25,5 +25,12 @@ export class MenuController {
   getDish = async (req: Request, res: Response) => {
     const { id } = idParamSchema.parse(req.params);
     res.json(await this.service.getDish(id));
+  };
+
+  // POST /dishes (ADMIN) → 201 + en-tête Location vers le plat créé
+  createDish = async (req: Request, res: Response) => {
+    const input = createDishSchema.parse(req.body);
+    const dish = await this.service.createDish(input);
+    res.status(201).location(`/dishes/${dish.id}`).json(dish);
   };
 }

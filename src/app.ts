@@ -17,7 +17,7 @@ export function createApp(container: Container) {
     res.json({ status: "ok" });
   });
   app.use("/auth", container.auth.router);
-  app.use(createMenuRouter(container.menuController)); // carte : publique
+  app.use(createMenuRouter(container.menuController, container.auth)); // carte : lecture publique, admin protégé
   app.use(createOrderRouter(container.orderController, container.auth)); // commandes : connecté
 
   // 3. Aucune route n'a répondu → 404
