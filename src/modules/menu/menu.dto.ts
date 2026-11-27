@@ -52,6 +52,7 @@ export function toDishDto(d: DishRecord) {
     description: d.description,
     priceCents: d.priceCents,
     available: d.available,
+    stock: d.stock,
     category: { id: d.category.id, name: d.category.name },
     allergens: d.allergens.map((a) => ({ code: a.code, label: a.label })),
   };

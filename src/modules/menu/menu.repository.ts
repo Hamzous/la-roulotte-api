@@ -11,6 +11,7 @@ export type DishRecord = {
   description: string;
   priceCents: number;
   available: boolean;
+  stock: number | null; // portions restantes, null = illimité (palier 2)
   categoryId: number;
   category: CategoryRecord;
   allergens: AllergenRecord[];

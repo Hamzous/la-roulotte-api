@@ -111,6 +111,13 @@ describe("GET /dishes/:id", () => {
     expect(res.body).not.toHaveProperty("categoryId");
   });
 
+  it("stock : un nombre si limité, null si illimité", async () => {
+    const limite = await request(app).get("/dishes/5");
+    const illimite = await request(app).get("/dishes/2");
+    expect(limite.body.stock).toBe(10);
+    expect(illimite.body.stock).toBeNull();
+  });
+
   it("plat inconnu → 404 NOT_FOUND", async () => {
     const res = await request(app).get("/dishes/999");
     expect(res.status).toBe(404);

@@ -15,6 +15,7 @@ function dish(
   category: CategoryRecord,
   allergens: AllergenRecord[],
   available = true,
+  stock: number | null = null,
 ): DishRecord {
   return {
     id,
@@ -22,6 +23,7 @@ function dish(
     description: `Description de ${name}`,
     priceCents: 1000 + id,
     available,
+    stock,
     categoryId: category.id,
     category,
     allergens,
@@ -34,7 +36,7 @@ export const dishes: DishRecord[] = [
   dish(2, "Le Classique", burgers, [gluten, lait, sesame]),
   dish(3, "Burger végé", burgers, [gluten]),
   dish(4, "Le Burger du mois", burgers, [gluten, lait], false),
-  dish(5, "Citronnade", boissons, []),
+  dish(5, "Citronnade", boissons, [], true, 10), // la seule avec un stock limité
 ];
 
 // Les catégories et allergènes aussi dans le désordre.

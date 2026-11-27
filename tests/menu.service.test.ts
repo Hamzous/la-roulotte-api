@@ -62,6 +62,7 @@ describe("MenuService", () => {
       description: classique.description,
       priceCents: classique.priceCents,
       available: true,
+      stock: null,
       category: { id: burgers.id, name: "Burgers" },
       allergens: [
         { code: "gluten", label: "Gluten" },
