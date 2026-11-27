@@ -82,6 +82,7 @@ model OrderItem {
 
   dish   Dish @relation(fields: [dishId], references: [id], onDelete: Restrict)
   dishId Int
+  stock Int
 
   @@id([orderId, dishId])
 }

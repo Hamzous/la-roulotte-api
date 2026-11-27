@@ -34,6 +34,37 @@ export const idParamSchema = z.strictObject({
   id: z.coerce.number().int().positive(),
 });
 
+// ─── Palier 2 : création / modification d'un plat (ADMIN) ───────────────────
+// Les champs écrits une seule fois, réutilisés par les deux schémas (DRY).
+const dishFields = {
+  name: z.string().trim().min(2).max(80),
+  description: z.string().max(300),
+  priceCents: z.number().int().min(50).max(10000),
+  categoryId: z.number().int().positive(),
+  allergens: z.array(z.string()), // codes : ["gluten", "lait"]
+  available: z.boolean(),
+  stock: z.number().int().min(0).nullable(), // null = illimité
+};
+
+// POST /dishes : name, priceCents, categoryId obligatoires ; le reste a une valeur par défaut
+export const createDishSchema = z.strictObject({
+  ...dishFields,
+  description: dishFields.description.default(""),
+  allergens: dishFields.allergens.default([]),
+  available: dishFields.available.default(true),
+  stock: dishFields.stock.default(null),
+});
+
+// PATCH /dishes/:id : tous facultatifs, mais au moins un ; champ inconnu → 400
+export const updateDishSchema = z
+  .strictObject(dishFields)
+  .partial()
+  .refine((d) => Object.keys(d).length > 0, { message: "Au moins un champ à modifier" });
+
+export type CreateDishInput = z.infer<typeof createDishSchema>;
+export type UpdateDishInput = z.infer<typeof updateDishSchema>;
+
+
 // ─── DTO de SORTIE : la forme exacte du contrat ──────────────────────────────
 // On recopie champ par champ : rien d'autre ne sort (pas de categoryId interne…).
 
@@ -52,6 +83,7 @@ export function toDishDto(d: DishRecord) {
     description: d.description,
     priceCents: d.priceCents,
     available: d.available,
+    stock: d.stock,
     category: { id: d.category.id, name: d.category.name },
     allergens: d.allergens.map((a) => ({ code: a.code, label: a.label })),
   };
