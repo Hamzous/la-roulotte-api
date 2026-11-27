@@ -1,5 +1,5 @@
 import type { Request, Response } from "express";
-import { dishListQuerySchema, idParamSchema } from "./menu.dto.js";
+import { createDishSchema, dishListQuerySchema, idParamSchema, updateDishSchema } from "./menu.dto.js";
 import type { MenuService } from "./menu.service.js";
 
 // Le controller fait le lien HTTP ↔ métier :
@@ -25,5 +25,25 @@ export class MenuController {
   getDish = async (req: Request, res: Response) => {
     const { id } = idParamSchema.parse(req.params);
     res.json(await this.service.getDish(id));
+  };
+
+    // ─── Palier 2 : administration (ADMIN) ───
+
+  createDish = async (req: Request, res: Response) => {
+    const body = createDishSchema.parse(req.body);
+    const dish = await this.service.createDish(body);
+    res.status(201).location(`/dishes/${dish.id}`).json(dish);
+  };
+
+  updateDish = async (req: Request, res: Response) => {
+    const { id } = idParamSchema.parse(req.params);
+    const body = updateDishSchema.parse(req.body);
+    res.json(await this.service.updateDish(id, body));
+  };
+
+  deleteDish = async (req: Request, res: Response) => {
+    const { id } = idParamSchema.parse(req.params);
+    await this.service.deleteDish(id);
+    res.status(204).end();
   };
 }

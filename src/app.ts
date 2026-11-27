@@ -4,26 +4,25 @@ import { createMenuRouter } from "./modules/menu/menu.routes.js";
 import { errorHandler, notFound } from "./shared/errors.js";
 import type { Container } from "./container.js";
 import { createOrderRouter } from "./modules/orders/order.routes.js";
-// Factory : fabrique une application Express à partir d'un container.
-// Les tests appellent createApp() avec des repositories en mémoire.
+
+// Factory : fabrique l'app Express (vraie BDD ou mémoire pour les tests)
 export function createApp(container: Container) {
   const app = express();
 
-  // 1. Sécurité (Helmet, CORS, parseur JSON 100 ko) — AVANT les routes
+  // 1. Sécurité (Helmet, CORS, JSON) — avant les routes
   installSecurity(app, { corsOrigin: container.config.CORS_ORIGIN });
 
   // 2. Routes
   app.get("/health", (_req, res) => {
     res.json({ status: "ok" });
   });
-  app.use("/auth", container.auth.router);
-  app.use(createMenuRouter(container.menuController)); // carte : publique
-  app.use(createOrderRouter(container.orderController, container.auth)); // commandes : connecté
+  app.use("/auth", container.auth.router); // connexion
+  app.use(createMenuRouter(container.menuController, container.auth)); // carte : lecture publique, écriture ADMIN  app.use(createOrderRouter(container.orderController, container.auth)); // commandes : connecté
 
-  // 3. Aucune route n'a répondu → 404
+  // 3. Aucune route trouvée → 404
   app.use(notFound);
 
-  // 4. Erreurs : d'abord celles du module auth (et JSON invalide), puis les nôtres
+  // 4. Erreurs → JSON { error: { code, message } }
   app.use(authErrorHandler);
   app.use(errorHandler);
 
