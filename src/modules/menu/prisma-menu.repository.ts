@@ -1,5 +1,6 @@
-import type { Prisma, PrismaClient } from "../../generated/prisma/client.js";
-import type { DishFilters, MenuRepository, Pagination } from "./menu.repository.js";
+import { Prisma, type PrismaClient } from "../../generated/prisma/client.js";
+import { dishNameTaken } from "./menu.errors.js";
+import type { DishFilters, MenuRepository, NewDish, Pagination } from "./menu.repository.js";
 
 // Ce qu'on charge avec chaque plat : écrit UNE fois, réutilisé partout (DRY).
 const dishInclude = {
@@ -44,6 +45,37 @@ export class PrismaMenuRepository implements MenuRepository {
 
   findByIds(ids: number[]) {
     return this.prisma.dish.findMany({ where: { id: { in: ids } }, include: dishInclude });
+  }
+
+  // ─── Palier 2 : administration ───
+
+  findCategoryById(id: number) {
+    return this.prisma.category.findUnique({ where: { id } });
+  }
+
+  findAllergensByCodes(codes: string[]) {
+    return this.prisma.allergen.findMany({ where: { code: { in: codes } } });
+  }
+
+  findDishByName(name: string) {
+    return this.prisma.dish.findUnique({ where: { name }, include: dishInclude });
+  }
+
+  async createDish({ categoryId, allergens, ...fields }: NewDish) {
+    try {
+      return await this.prisma.dish.create({
+        data: {
+          ...fields, // name, description, priceCents, available, stock
+          category: { connect: { id: categoryId } },
+          allergens: { connect: allergens.map((code) => ({ code })) },
+        },
+        include: dishInclude,
+      });
+    } catch (e) {
+      // Filet de sécurité : deux créations simultanées du même nom → la base refuse (P2002 = @unique violé)
+      if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") throw dishNameTaken();
+      throw e;
+    }
   }
 }
 

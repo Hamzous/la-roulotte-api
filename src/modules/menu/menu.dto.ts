@@ -34,6 +34,23 @@ export const idParamSchema = z.strictObject({
   id: z.coerce.number().int().positive(),
 });
 
+// POST /dishes (palier 2) — le schéma DishInput du contrat, avec ses valeurs par défaut.
+// Le corps est du JSON : les nombres et booléens arrivent déjà typés, pas besoin de coerce.
+export const dishInputSchema = z.strictObject({
+  name: z.string().trim().min(2).max(80),
+  description: z.string().max(300).default(""),
+  priceCents: z.number().int().min(50).max(10000),
+  categoryId: z.number().int().positive(),
+  allergens: z
+    .array(z.string())
+    .default([])
+    .transform((codes) => [...new Set(codes)]), // ["gluten", "gluten"] → ["gluten"]
+  available: z.boolean().default(true),
+  stock: z.number().int().min(0).nullable().default(null), // null = illimité
+});
+
+export type DishInput = z.infer<typeof dishInputSchema>;
+
 // ─── DTO de SORTIE : la forme exacte du contrat ──────────────────────────────
 // On recopie champ par champ : rien d'autre ne sort (pas de categoryId interne…).
 

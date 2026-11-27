@@ -14,6 +14,12 @@ function fakeRepo(overrides: Partial<MenuRepository> = {}): MenuRepository {
     findDishes: async () => ({ items: [], total: 0 }),
     findDishById: async () => null,
     findByIds: async () => [],
+    findCategoryById: async () => null,
+    findAllergensByCodes: async () => [],
+    findDishByName: async () => null,
+    createDish: async () => {
+      throw new Error("non utilisé dans ce test");
+    },
     ...overrides,
   };
 }
