@@ -1,12 +1,8 @@
+import type { OrderWithDetails } from "../modules/orders/order.service.js";
+
 export type OrderEventType = "order.created" | "order.updated";
 
-export interface OrderDTO {
-  id: string;
-  userId?: string;
-  customerId?: string;
-  status: string;
-  [key: string]: unknown;
-}
+export type OrderDTO = OrderWithDetails;
 
 export interface OrderEventMap {
   "order.created": OrderDTO;

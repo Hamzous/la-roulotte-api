@@ -1,5 +1,6 @@
 import { AppError } from "../../shared/errors.js";
 import type { Role } from "../../fourni/auth/index.js";
+import type { EventBus } from "../../shared/event.js";
 import type {
   CreateOrderInput,
   ListOrdersQuery,
@@ -72,11 +73,10 @@ export interface OrderRepository {
     filter: ListOrdersRepoFilter,
   ): Promise<{ items: OrderWithDetails[]; total: number }>;
 
-    // Palier 2 : passe la commande de `from` à `to` (et remet le stock si `to` = CANCELLED).
+  // Palier 2 : passe la commande de `from` à `to` (et remet le stock si `to` = CANCELLED).
   // Renvoie null si la commande n'était plus au statut `from` (modifiée entre-temps).
   changeStatus(id: number, from: OrderStatus, to: OrderStatus): Promise<OrderWithDetails | null>;
 }
-
 
 // Palier 2 : le cycle de vie d'une commande — depuis chaque statut, où peut-on aller ?
 const TRANSITIONS: Record<OrderStatus, OrderStatus[]> = {
@@ -104,6 +104,7 @@ export class OrderService {
   constructor(
     private readonly orders: OrderRepository,
     private readonly dishes: DishLookup,
+    private readonly eventBus?: EventBus,
   ) {}
 
   async createOrder(
@@ -149,12 +150,16 @@ export class OrderService {
 
     const note = input.note && input.note.length > 0 ? input.note : null;
 
-    return this.orders.create({
+    const created = await this.orders.create({
       userId: actor.id,
       note,
       totalCents,
       items: orderItems,
     });
+
+    this.eventBus?.publish("order.created", created);
+
+    return created;
   }
 
   async listOrders(
@@ -188,7 +193,7 @@ export class OrderService {
 
     return order;
   }
-  
+
   // Palier 2 : PATCH /orders/:id/status
   async updateStatus(actor: Actor, orderId: number, to: OrderStatus): Promise<OrderWithDetails> {
     // 404 si inexistante OU si c'est la commande d'un autre client (on ne révèle rien)
@@ -206,6 +211,9 @@ export class OrderService {
 
     const updated = await this.orders.changeStatus(orderId, order.status, to);
     if (!updated) throw invalidTransition(order.status, to); // quelqu'un l'a modifiée entre-temps
+
+    this.eventBus?.publish("order.updated", updated);
+
     return updated;
   }
 }

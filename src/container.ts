@@ -6,6 +6,11 @@ import { MenuService } from "./modules/menu/menu.service.js";
 import type { UserRepository } from "./modules/users/user.repository.js";
 import { OrderController } from "./modules/orders/order.controller.js";
 import { OrderService, type OrderRepository } from "./modules/orders/order.service.js";
+import { EventBus } from "./shared/event.js";
+
+
+export const eventBus = new EventBus();
+
 
 // Tous les repositories dont l'application a besoin.
 // En prod : les versions Prisma. En test : les versions en mémoire.
