@@ -81,3 +81,10 @@ export const orderIdParamSchema = z.strictObject({
 export type CreateOrderInput = z.infer<typeof createOrderBodySchema>;
 export type ListOrdersQuery = z.infer<typeof listOrdersQuerySchema>;
 export type OrderIdParam = z.infer<typeof orderIdParamSchema>;
+
+// PATCH /orders/:id/status — palier 2
+export const updateStatusBodySchema = z.strictObject({
+  status: z.enum(ORDER_STATUSES),
+});
+
+export type UpdateStatusInput = z.infer<typeof updateStatusBodySchema>;

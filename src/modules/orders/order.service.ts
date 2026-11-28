@@ -71,6 +71,24 @@ export interface OrderRepository {
   list(
     filter: ListOrdersRepoFilter,
   ): Promise<{ items: OrderWithDetails[]; total: number }>;
+
+    // Palier 2 : passe la commande de `from` à `to` (et remet le stock si `to` = CANCELLED).
+  // Renvoie null si la commande n'était plus au statut `from` (modifiée entre-temps).
+  changeStatus(id: number, from: OrderStatus, to: OrderStatus): Promise<OrderWithDetails | null>;
+}
+
+
+// Palier 2 : le cycle de vie d'une commande — depuis chaque statut, où peut-on aller ?
+const TRANSITIONS: Record<OrderStatus, OrderStatus[]> = {
+  RECEIVED: ["PREPARING", "CANCELLED"],
+  PREPARING: ["READY", "CANCELLED"],
+  READY: ["PICKED_UP", "CANCELLED"],
+  PICKED_UP: [],
+  CANCELLED: [],
+};
+
+function invalidTransition(from: OrderStatus, to: OrderStatus): AppError {
+  return new AppError(409, "INVALID_TRANSITION", `Impossible de passer de ${from} à ${to}`);
 }
 
 export interface UnavailableDishIssue {
@@ -169,5 +187,25 @@ export class OrderService {
     }
 
     return order;
+  }
+  
+  // Palier 2 : PATCH /orders/:id/status
+  async updateStatus(actor: Actor, orderId: number, to: OrderStatus): Promise<OrderWithDetails> {
+    // 404 si inexistante OU si c'est la commande d'un autre client (on ne révèle rien)
+    const order = await this.getOrderById(actor, orderId);
+
+    // Un client ne peut QUE annuler (403), et seulement tant que c'est RECEIVED (409)
+    if (!isStaffOrAdmin(actor.role)) {
+      if (to !== "CANCELLED") {
+        throw new AppError(403, "FORBIDDEN", "Un client peut seulement annuler sa commande");
+      }
+      if (order.status !== "RECEIVED") throw invalidTransition(order.status, to);
+    }
+
+    if (!TRANSITIONS[order.status].includes(to)) throw invalidTransition(order.status, to);
+
+    const updated = await this.orders.changeStatus(orderId, order.status, to);
+    if (!updated) throw invalidTransition(order.status, to); // quelqu'un l'a modifiée entre-temps
+    return updated;
   }
 }

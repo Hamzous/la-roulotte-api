@@ -7,4 +7,5 @@ export const noOrders: OrderRepository = {
   },
   findById: async () => null,
   list: async () => ({ items: [], total: 0 }),
+  changeStatus: async () => null,
 };

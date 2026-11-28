@@ -6,6 +6,7 @@ import {
   createOrderBodySchema,
   listOrdersQuerySchema,
   orderIdParamSchema,
+  updateStatusBodySchema,
 } from "./order.schemas.js";
 import type { OrderService } from "./order.service.js";
 
@@ -42,6 +43,16 @@ export class OrderController {
     const actor = currentUser(req);
     const { id } = orderIdParamSchema.parse(req.params);
     const order = await this.service.getOrderById(actor, id);
+
+    res.status(200).json(toOrderDto(order));
+  };
+  
+  // Palier 2 : PATCH /orders/:id/status
+  updateStatus = async (req: Request, res: Response): Promise<void> => {
+    const actor = currentUser(req);
+    const { id } = orderIdParamSchema.parse(req.params);
+    const { status } = updateStatusBodySchema.parse(req.body);
+    const order = await this.service.updateStatus(actor, id, status);
 
     res.status(200).json(toOrderDto(order));
   };

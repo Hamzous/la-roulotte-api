@@ -48,6 +48,7 @@ function makeRepos(options?: {
     list: vi.fn(
       options?.list ?? (async () => ({ items: [], total: 0 })),
     ),
+    changeStatus: vi.fn(async () => null),
   };
 
   const dishLookup: DishLookup = {
