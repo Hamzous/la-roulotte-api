@@ -1,5 +1,5 @@
+import type { Prisma, PrismaClient } from "../../generated/prisma/client.js";
 import type { DishFilters, DishWriteData, MenuRepository, Pagination } from "./menu.repository.js";
-import type { DishFilters, MenuRepository, Pagination } from "./menu.repository.js";
 
 // Ce qu'on charge avec chaque plat : écrit UNE fois, réutilisé partout (DRY).
 const dishInclude = {

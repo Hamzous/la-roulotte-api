@@ -14,6 +14,13 @@ function fakeRepo(overrides: Partial<MenuRepository> = {}): MenuRepository {
     findDishes: async () => ({ items: [], total: 0 }),
     findDishById: async () => null,
     findByIds: async () => [],
+    categoryExists: async () => true,
+    findExistingAllergenCodes: async () => [],
+    findDishByName: async () => null,
+    createDish: async () => { throw new Error("non utilisé"); },
+    updateDish: async () => { throw new Error("non utilisé"); },
+    deleteDish: async () => {},
+    isDishOrdered: async () => false,
     ...overrides,
   };
 }
@@ -62,6 +69,7 @@ describe("MenuService", () => {
       description: classique.description,
       priceCents: classique.priceCents,
       available: true,
+      stock: null,
       category: { id: burgers.id, name: "Burgers" },
       allergens: [
         { code: "gluten", label: "Gluten" },

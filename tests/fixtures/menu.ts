@@ -22,6 +22,7 @@ function dish(
     description: `Description de ${name}`,
     priceCents: 1000 + id,
     available,
+    stock: null,
     categoryId: category.id,
     category,
     allergens,

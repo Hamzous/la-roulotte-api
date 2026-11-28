@@ -17,7 +17,8 @@ export function createApp(container: Container) {
     res.json({ status: "ok" });
   });
   app.use("/auth", container.auth.router); // connexion
-  app.use(createMenuRouter(container.menuController, container.auth)); // carte : lecture publique, écriture ADMIN  app.use(createOrderRouter(container.orderController, container.auth)); // commandes : connecté
+  app.use(createMenuRouter(container.menuController, container.auth)); // carte : lecture publique, écriture ADMIN
+  app.use(createOrderRouter(container.orderController, container.auth)); // commandes : connecté
 
   // 3. Aucune route trouvée → 404
   app.use(notFound);
